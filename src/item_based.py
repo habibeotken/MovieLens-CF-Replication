@@ -16,7 +16,8 @@ Switches (one per experiment):
   l    : model size, keep only the l most similar items per item      -> S4
   norm : 'all' (default) = norms over all raters of each item
          'corated'       = norms only over co-rating users (paper's formula read
-                           literally; sanity check: MAE 0.7685 vs 0.7283 for 'all')
+                           literally). Chosen on a VALIDATION split (src.item_validation):
+                           MAE 0.7356 for 'all' vs 0.7761 for 'corated'.
 
 Run the sanity check from the project root:
   python -m src.item_based

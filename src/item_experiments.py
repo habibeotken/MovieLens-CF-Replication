@@ -59,12 +59,13 @@ BIAS_FROM_MEAN_MAE = 0.7571   # H5 result on the same splits (results/baseline_s
 
 # ---------- S1: item similarity ----------
 def run_s1(splits):
+    # Paper/assignment variants use co-rated sums; "all norms" is our documented choice.
     variants = [
-        ("Adjusted cosine", dict(kind="adjusted_cosine")),
-        ("Cosine", dict(kind="cosine")),
-        ("Pearson (co-rated)", dict(kind="pearson")),
-        # our implementation choice, shown for the report:
-        ("Adjusted cosine (co-rated norms)", dict(kind="adjusted_cosine", norm="corated")),
+        ("Adjusted cosine (all norms)", dict(kind="adjusted_cosine", norm="all")),       # our default
+        ("Adjusted cosine (co-rated)", dict(kind="adjusted_cosine", norm="corated")),    # paper, literal
+        ("Pearson (co-rated)", dict(kind="pearson", norm="corated")),                    # paper / assignment
+        ("Pearson (all norms)", dict(kind="pearson", norm="all")),                       # same choice as ours
+        ("Cosine", dict(kind="cosine")),                                                 # plain cosine
     ]
     rows = []
     for seed, (R, test) in splits.items():
@@ -75,11 +76,11 @@ def run_s1(splits):
                          **evaluate_predictions(actual, pred)})
     summary = summarize(pd.DataFrame(rows), "similarity", "S1_item_similarity")
 
-    fig, ax = plt.subplots(figsize=(9, 5))
+    fig, ax = plt.subplots(figsize=(11, 5))
     names = [v[0] for v in variants]
     s = summary.reindex(names)
     bars = ax.bar([nm.replace(" (", "\n(") for nm in names], s[("mae", "mean")], yerr=s[("mae", "std")], capsize=5,
-                  color=["seagreen", "steelblue", "orange", "lightgray"])
+                  color=["seagreen", "darkseagreen", "orange", "navajowhite", "steelblue"])
     ax.bar_label(bars, fmt="%.4f", padding=8)
     ax.axhline(BIAS_FROM_MEAN_MAE, ls="--", color="gray", label="bias-from-mean")
     ax.set_ylim(0.6, max(1.0, s[("mae", "mean")].max() + 0.05))
