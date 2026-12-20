@@ -545,8 +545,176 @@ def plot_h4():
 
     print(f"Figure saved: {output_path}")
 
+def plot_h4_comparison():
+
+    import numpy as np
+
+    old_results = pd.read_csv(
+        RESULTS_DIR / "H4_normalization_results.csv"
+    )
+
+    new_results = pd.read_csv(
+        RESULTS_DIR / "H4_normalization_positive_results.csv"
+    )
+
+    methods = ["none", "mean", "zscore"]
+
+    labels = [
+        "None",
+        "Deviation-from-Mean",
+        "Z-score"
+    ]
+
+    old_summary = old_results.groupby("normalization")[
+        ["mae", "rmse", "coverage"]
+    ].agg(["mean", "std"]).reindex(methods)
+
+    new_summary = new_results.groupby("normalization")[
+        ["mae", "rmse", "coverage"]
+    ].agg(["mean", "std"]).reindex(methods)
+
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9))
+
+    colors = ["steelblue", "darkorange"]
+    x = np.arange(len(methods))
+    width = 0.32
+
+    # 1. Overall MAE comparison
+    ax = axes[0, 0]
+
+    for i, (summary, name) in enumerate([
+        (old_summary, "Positive + Negative"),
+        (new_summary, "Positive Only")
+    ]):
+        bars = ax.bar(
+            x + (i - 0.5) * width,
+            summary[("mae", "mean")],
+            width,
+            yerr=summary[("mae", "std")],
+            capsize=4,
+            color=colors[i],
+            label=name
+        )
+
+        ax.bar_label(bars, fmt="%.4f", padding=5)
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels)
+    ax.set_title("Overall MAE Comparison")
+    ax.set_ylabel("MAE")
+    ax.set_ylim(0, 1.2)
+    ax.legend()
+    ax.grid(axis="y", alpha=0.3)
+
+    # 2. Mean vs Z-score (zoomed)
+    ax = axes[0, 1]
+
+    y = np.arange(2)
+
+    for i, (summary, name) in enumerate([
+        (old_summary, "Positive + Negative"),
+        (new_summary, "Positive Only")
+    ]):
+        selected = summary.loc[["mean", "zscore"]]
+
+        ax.errorbar(
+            selected[("mae", "mean")],
+            y + (i - 0.5) * 0.18,
+            xerr=selected[("mae", "std")],
+            fmt="o",
+            capsize=5,
+            color=colors[i],
+            label=name
+        )
+
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels[1:])
+    ax.invert_yaxis()
+    ax.set_title("Mean vs Z-score (Zoomed)")
+    ax.set_xlabel("MAE")
+    ax.legend()
+    ax.grid(alpha=0.3)
+
+    # 3. RMSE comparison
+    ax = axes[1, 0]
+
+    for i, (summary, name) in enumerate([
+        (old_summary, "Positive + Negative"),
+        (new_summary, "Positive Only")
+    ]):
+        bars = ax.bar(
+            x + (i - 0.5) * width,
+            summary[("rmse", "mean")],
+            width,
+            yerr=summary[("rmse", "std")],
+            capsize=4,
+            color=colors[i],
+            label=name
+        )
+
+        ax.bar_label(bars, fmt="%.4f", padding=5)
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels)
+    ax.set_title("RMSE Comparison")
+    ax.set_ylabel("RMSE")
+    ax.set_ylim(0, 1.6)
+    ax.legend()
+    ax.grid(axis="y", alpha=0.3)
+
+    # 4. Coverage comparison
+    ax = axes[1, 1]
+
+    for i, (summary, name) in enumerate([
+        (old_summary, "Positive + Negative"),
+        (new_summary, "Positive Only")
+    ]):
+        ax.errorbar(
+            x + (i - 0.5) * 0.12,
+            summary[("coverage", "mean")] * 100,
+            yerr=summary[("coverage", "std")] * 100,
+            fmt="o",
+            capsize=5,
+            color=colors[i],
+            label=name
+        )
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(labels)
+    ax.set_title("Coverage Comparison (Zoomed)")
+    ax.set_ylabel("Coverage (%)")
+    ax.legend()
+    ax.grid(alpha=0.3)
+
+    fig.suptitle(
+        "H4 - Effect of Normalization and Negative Similarities",
+        fontsize=16,
+        fontweight="bold"
+    )
+
+    fig.text(
+        0.5, 0.02,
+        "Mean ± standard deviation across 3 random seeds",
+        ha="center"
+    )
+
+    plt.tight_layout(rect=[0, 0.05, 1, 0.94])
+
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+
+    plt.savefig(
+        FIGURES_DIR / "H4_normalization_comparison_v2.png",
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.close(fig)
+
+    print("H4 comparison figure saved successfully.")
+
 if __name__ == "__main__":
     plot_h1()
     plot_h2()
     plot_h3()
     plot_h4()
+    plot_h4_comparison()
