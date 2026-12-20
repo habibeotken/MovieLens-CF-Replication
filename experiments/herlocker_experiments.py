@@ -396,7 +396,7 @@ def run_h3_experiment(ratings):
 
     return results_df, summary
 
-def run_h4_experiment(ratings):
+def run_h4_experiment(ratings, positive_only=False):
 
     results = []
 
@@ -432,6 +432,8 @@ def run_h4_experiment(ratings):
             significance=True,
             threshold=50
         )
+        if positive_only:
+         similarities = np.maximum(similarities, 0.0)
 
         print("Similarity matrix completed.")
 
@@ -477,13 +479,15 @@ def run_h4_experiment(ratings):
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
+    suffix = "_positive" if positive_only else ""
+
     results_df.to_csv(
-        RESULTS_DIR / "H4_normalization_results.csv",
+        RESULTS_DIR / f"H4_normalization{suffix}_results.csv",
         index=False
     )
 
     summary.to_csv(
-        RESULTS_DIR / "H4_normalization_summary.csv"
+        RESULTS_DIR / f"H4_normalization{suffix}_summary.csv"
     )
 
     print("\n--- H4 Results ---")
@@ -499,4 +503,4 @@ if __name__ == "__main__":
 
     ratings = clean_ratings(load_ratings())
 
-    run_h4_experiment(ratings)
+    run_h4_experiment(ratings, positive_only=True)
